@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>خوش آمدید | مدرسه ملک</title>
+    
+    <!-- فراخوانی FontAwesome به صورت محلی -->
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+    <style>
+        /* ─── فراخوانی فونت وزیرمتن ─── */
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('{% static "fonts/Vazirmatn-Regular.ttf" %}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* ─── متغیرهای پایه (حالت شب - پیش‌فرض) ─── */
+        :root {
+            --bg-color-1: #0f172a;
+            --bg-color-2: #1e293b;
+            --bg-color-3: #020617;
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.05);
+            --primary: #3b82f6;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --input-bg: rgba(0, 0, 0, 0.25);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --shadow-main: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --theme-icon-color: #facc15;
+        }
+
+        /* ─── متغیرهای حالت روز ─── */
+        [data-theme="light"] {
+            --bg-color-1: #e0e7ff; 
+            --bg-color-2: #f8fafc; 
+            --bg-color-3: #eff6ff; 
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --glass-hover: #ffffff;
+            --primary: #2563eb; 
+            --success: #059669;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #ea580c;
+            --input-bg: #f1f5f9; 
+            --input-border: #cbd5e1;
+            --shadow-main: 0 20px 40px -10px rgba(15, 23, 42, 0.1); 
+            --theme-icon-color: #334155;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        body {
+            font-family: 'Vazirmatn', system-ui, sans-serif;
+            background: linear-gradient(-45deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-3), var(--bg-color-2));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 40px 15px; 
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: floatShape 10s infinite alternate ease-in-out;
+        }
+        .shape1 { width: 300px; height: 300px; top: 5%; left: 5%; }
+        .shape2 { width: 400px; height: 400px; bottom: 5%; right: -5%; animation-delay: -5s; }
+
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -50px) scale(1.1); }
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .theme-toggle-btn {
+            position: absolute;
+            top: -25px;
+            left: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--theme-icon-color);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.3rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.05) rotate(360deg);
+        }
+
+        .glass-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(1.5rem, 5vw, 3rem); 
+            box-shadow: var(--shadow-main);
+            text-align: center;
+        }
+
+        .title-icon {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        .text-content {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-align: justify;
+            text-justify: inter-word;
+            margin-bottom: 2rem;
+        }
+
+        .text-content p {
+            margin-bottom: 15px;
+        }
+
+        .text-content .highlight {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .credit-box {
+            background: var(--glass-hover);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .credit-box p {
+            margin-bottom: 5px;
+        }
+
+        .btn-enter {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white; 
+            border: none; 
+            padding: 16px 2.5rem;
+            border-radius: 14px; 
+            font-size: 1.2rem; 
+            font-weight: 800;
+            cursor: pointer; 
+            width: 100%;
+            box-shadow: 0 8px 20px -5px rgba(59, 130, 246, 0.5);
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-enter:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 12px 25px -5px rgba(59, 130, 246, 0.6); 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+
+    <div class="content-container">
+        <button class="theme-toggle-btn" onclick="window.toggleTheme()" title="تغییر حالت شب/روز">
+            <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+
+        <div class="glass-box">
+            <i class="fas fa-balance-scale title-icon"></i>
+            <h1>محاسبه هوشمند نمره خرداد</h1>
+            
+            <div class="text-content">
+                <p class="highlight" style="text-align: center; font-size: 1.2rem; margin-bottom: 20px;">همکاران گرامی عدالت علمی تنها چارچوب قابل دفاع برای این شرایط است</p>
+                <p>این نرم‌افزار بر اساس یک فرمول کاملاً عادلانه و علمی طراحی شده است. عدالت آن در این است که هیچ دانش‌آموزی به خاطر عواملی خارج از کنترل خود، نمره‌اش را از دست نمی‌دهد.</p>
+                <p>علمی بودن آن در این است که ضرایب بر اساس میزان اعتبار هر منبع نمره (حضوری، میانگین ترم اول، فعالیت مجازی) تعیین شده و قابلیت محاسبه و دفاع دارد. این فرمول توسط یک گروه تخصصی بازبینی و تأیید شده است. نه یک تصمیم سلیقه‌ای، نه یک بخشنامه عجولانه.</p>
+                <p style="text-align: center; font-weight: bold; margin: 25px 0;">
+                    در این نرم‌افزار:<br>
+                    <i class="fas fa-check text-success" style="margin-left: 5px; color: var(--success);"></i> هر نمره قابل توضیح است<br>
+                    <i class="fas fa-check text-success" style="margin-left: 5px; color: var(--success);"></i> هر دانش‌آموز در جایگاه خود سنجیده می‌شود<br>
+                    <i class="fas fa-check text-success" style="margin-left: 5px; color: var(--success);"></i> هیچ امتحان مجازی ناعادلانه‌ای برگزار نمی‌شود
+                </p>
+                <p style="text-align: center;">این ابزار را با اطمینان استفاده کنید. علمی که پشت آن است، قابل اثبات است. عدالتی که در آن است، قابل احساس.</p>
+            </div>
+
+            <div class="credit-box">
+                <p>با سپاس از مدیریت محترم آموزش و پرورش شهرستان شهرضا</p>
+                <p class="highlight" style="font-size: 1.1rem; margin: 10px 0;">جناب آقای دکتر مصطفی مهدیان</p>
+                <p>که با حمایت و همراهی خود، مسیر این تحقق علمی را هموار ساختند.</p>
+                <hr style="border-color: var(--glass-border); margin: 15px 0; opacity: 0.5;">
+                <p style="font-size: 0.85rem; color: var(--text-muted);">ایده و تحقیق: حسین دشتی (مدیر دبیرستان فرهنگیان ملک)</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">کدنویسی: محمد امین منوچهری (آموزگار پایه ششم)</p>
+            </div>
+
+            <a href="{% url 'core:home' %}" class="btn-enter">
+                <i class="fas fa-sign-in-alt"></i> ورود به نرم‌افزار
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // --- تنظیمات تغییر تم مشابه صفحه اصلی ---
+        window.toggleTheme = function() {
+            try {
+                const htmlTag = document.documentElement;
+                const themeIcon = document.getElementById('themeIcon');
+                if (htmlTag.getAttribute('data-theme') === 'light') {
+                    htmlTag.removeAttribute('data-theme');
+                    themeIcon.className = 'fas fa-sun'; 
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    htmlTag.setAttribute('data-theme', 'light');
+                    themeIcon.className = 'fas fa-moon'; 
+                    localStorage.setItem('theme', 'light');
+                }
+            } catch (e) {
+                console.error("Theme toggle error:", e);
+            }
+        };
+
+        try {
+            if(localStorage.getItem('theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('themeIcon').className = 'fas fa-moon';
+            }
+        } catch (e) {}
+    </script>
+</body>
+</html>

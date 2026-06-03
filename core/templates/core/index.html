@@ -1,0 +1,756 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محاسبه هوشمند نمره خرداد | مدرسه ملک</title>
+    
+    <!-- فراخوانی FontAwesome به صورت محلی -->
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+    <style>
+        /* ─── فراخوانی فونت وزیرمتن ─── */
+        @font-face {
+            font-family: 'Vazirmatn';
+            src: url('{% static "fonts/Vazirmatn-Regular.ttf" %}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* ─── متغیرهای پایه (حالت شب - پیش‌فرض) ─── */
+        :root {
+            --bg-color-1: #0f172a;
+            --bg-color-2: #1e293b;
+            --bg-color-3: #020617;
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.05);
+            --primary: #3b82f6;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --input-bg: rgba(0, 0, 0, 0.25);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --modal-bg: #1e293b;
+            --shadow-main: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --theme-icon-color: #facc15;
+            --section-active-bg: rgba(59, 130, 246, 0.08);
+        }
+
+        /* ─── متغیرهای حالت روز ─── */
+        [data-theme="light"] {
+            --bg-color-1: #e0e7ff; 
+            --bg-color-2: #f8fafc; 
+            --bg-color-3: #eff6ff; 
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --glass-hover: #ffffff;
+            --primary: #2563eb; 
+            --success: #059669;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #ea580c;
+            --input-bg: #f1f5f9; 
+            --input-border: #cbd5e1;
+            --modal-bg: #ffffff;
+            --shadow-main: 0 20px 40px -10px rgba(15, 23, 42, 0.1); 
+            --theme-icon-color: #334155;
+            --section-active-bg: #ffffff; 
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        body, input, button, select, textarea {
+            font-family: 'Vazirmatn', system-ui, sans-serif;
+        }
+
+        /* ─── پس‌زمینه متحرک ─── */
+        body {
+            background: linear-gradient(-45deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-3), var(--bg-color-2));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 40px 15px; 
+            display: flex;
+            align-items: flex-start; 
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 768px) {
+            body { align-items: center; }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: floatShape 10s infinite alternate ease-in-out;
+        }
+        .shape1 { width: 300px; height: 300px; top: 5%; left: 5%; }
+        .shape2 { width: 400px; height: 400px; bottom: 5%; right: -5%; animation-delay: -5s; }
+
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -50px) scale(1.1); }
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .theme-toggle-btn {
+            position: absolute;
+            top: -25px;
+            left: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--theme-icon-color);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.3rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .theme-toggle-btn i {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .theme-toggle-btn:hover i {
+            transform: rotate(360deg);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding-top: 20px;
+        }
+
+        .page-title {
+            font-size: clamp(1.2rem, 4vw, 1.7rem); 
+            font-weight: 800;
+            color: var(--text-main);
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .page-title i { color: var(--primary); font-size: 2rem; }
+
+        .glass-form {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(1.2rem, 4vw, 2.5rem); 
+            box-shadow: var(--shadow-main);
+        }
+
+        .form-section {
+            margin-bottom: 1.5rem;
+            background: var(--glass-hover);
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .form-section.active-section {
+            background: var(--section-active-bg);
+            border-color: rgba(37, 99, 235, 0.4);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .form-section:hover:not(.active-section) { border-color: rgba(148, 163, 184, 0.4); }
+
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 15px;
+            cursor: pointer;
+            min-height: 64px; 
+        }
+
+        .toggle-wrapper.active { border-bottom: 1px solid rgba(59, 130, 246, 0.15); }
+
+        .form-label {
+            font-size: 1rem; font-weight: 700; flex: 1;
+            padding-left: 15px; color: var(--text-main);
+            display: flex; align-items: center; gap: 12px; line-height: 1.5;
+        }
+
+        .form-label i { color: var(--accent); font-size: 1.25rem; }
+
+        .switch {
+            position: relative; display: inline-block;
+            width: 50px; height: 28px; flex-shrink: 0; pointer-events: none;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--input-border); border-radius: 34px; transition: .4s;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+            background-color: white; border-radius: 50%; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .hidden-section {
+            display: none; padding: 1.5rem;
+            animation: fadeInField 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInField {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fields-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px;}
+        .form-group label { 
+            font-size: 0.9rem; color: var(--text-muted); 
+            display: flex; align-items: center; gap: 8px; font-weight: 700;
+        }
+
+        .form-control {
+            background: var(--input-bg); border: 1px solid var(--input-border);
+            border-radius: 12px; padding: 12px 16px; color: var(--text-main);
+            font-size: 1rem; width: 100%; min-height: 48px; transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            outline: none; background: var(--modal-bg); border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); 
+        }
+        .form-control::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white; border: none; padding: 14px 2rem;
+            border-radius: 14px; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; width: 100%; margin-top: 1.5rem;
+            box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.4);
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            min-height: 54px; transition: all 0.2s ease;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -5px rgba(37, 99, 235, 0.5); }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-secondary { 
+            background: #38bdf8;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25);
+            border: none;
+            color: #ffffff;
+        }
+        .btn-secondary:hover { 
+            background: #0284c7; 
+            border-color: transparent;
+            box-shadow: 0 6px 25px rgba(2, 132, 199, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem;
+            border: 1px solid transparent; line-height: 1.8; display: flex; gap: 12px; align-items: flex-start;
+        }
+        .alert i { font-size: 1.3rem; margin-top: 2px; flex-shrink: 0;}
+        .alert-warning { background: rgba(234, 88, 12, 0.1); color: var(--accent); border-color: rgba(234, 88, 12, 0.2); }
+        .alert-info { background: rgba(59, 130, 246, 0.1); color: var(--primary); border-color: rgba(59, 130, 246, 0.2); }
+        
+        .result-box {
+            margin-top: 2rem; padding: 2.5rem 1.5rem; text-align: center;
+            background: var(--glass-bg); border: 2px dashed var(--success);
+            border-radius: 20px; display: none; animation: slideUp 0.5s ease;
+            backdrop-filter: blur(10px); box-shadow: var(--shadow-main);
+        }
+        .result-box p { color: var(--text-main); font-weight: 700;}
+        .result-box h3 { color: var(--success); font-size: 3rem; margin-top: 15px; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 15px;
+        }
+        .modal-box {
+            background: var(--modal-bg); border: 1px solid var(--glass-border);
+            padding: 30px; border-radius: 24px; width: 100%; max-width: 400px; text-align: center;
+            box-shadow: var(--shadow-main); animation: slideUp 0.3s ease;
+        }
+        .modal-text { margin: 20px 0; color: var(--text-muted); font-size: 1rem; text-align: right; line-height: 2; font-weight: 600;}
+        .hidden { display: none !important; }
+
+        /* ─── استایل فوتر سازنده ─── */
+        .footer-credit {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            animation: fadeInField 1s ease 0.5s both;
+        }
+        .footer-credit span {
+            color: var(--primary);
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+
+    <div id="customModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="modalTitle" style="color: var(--text-main); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.2rem;">
+                <i class="fas fa-bell" style="color: var(--primary);"></i> <span id="modalTitleText">پیام سیستم</span>
+            </h3>
+            <div id="modalText" class="modal-text"></div>
+            <button class="btn" style="width: 100%;" onclick="window.closeModal()"><i class="fas fa-check"></i> متوجه شدم</button>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <button class="theme-toggle-btn" onclick="window.toggleTheme()" title="تغییر حالت شب/روز">
+            <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+
+        <div class="page-header">
+            <div class="page-title"><i class="fas fa-graduation-cap"></i> نرم افزار هوشمند محاسبه نمرات خرداد ماه</div>
+            <div style="color: var(--text-muted); font-weight: 600;">دبیرستان فرهنگیان ملک شهرضا</div>
+        </div>
+
+        <form id="calcForm" onsubmit="window.submitForm(event)" class="glass-form">
+            {% csrf_token %}
+
+            <div class="form-section" id="section1">
+                <div class="toggle-wrapper" id="wrap_method1" onclick="window.selectMethod(1)">
+                    <span class="form-label"><i class="fas fa-calendar-check"></i> نمره کلاسی معتبر از پایان نیمسال اول تا ۹ اسفند دارم</span>
+                    <label class="switch">
+                        <input type="radio" name="method_selector" id="radio1" value="1">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div id="content_method1" class="hidden-section">
+                    <div class="fields-grid">
+                        <div class="form-group"><label><i class="fas fa-pen"></i> نمره مستمر نوبت اول</label><input type="text" inputmode="decimal" id="m1_n1_mostamar" class="form-control numeric-fa" placeholder="۰ تا ۲۰"></div>
+                        <div class="form-group"><label><i class="fas fa-file-alt"></i> نمره پایانی نوبت اول</label><input type="text" inputmode="decimal" id="m1_n1_payani" class="form-control numeric-fa" placeholder="۰ تا ۲۰"></div>
+                        <div class="form-group"><label><i class="fas fa-calendar-alt"></i> نمره مستمر تا ۹ اسفند</label><input type="text" inputmode="decimal" id="m1_mostamar_esfand" class="form-control numeric-fa" placeholder="۰ تا ۲۰"></div>
+                        <div class="form-group"><label><i class="fas fa-laptop-house"></i>  نمره فعالیت های مجازی (  آزمون های مجازی و...) </label><input type="text" inputmode="decimal" id="m1_majazi" class="form-control numeric-fa" placeholder="۰ تا ۲۰"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" id="section2">
+                <div class="toggle-wrapper" id="wrap_method2" onclick="window.selectMethod(2)">
+                    <span class="form-label"><i class="fas fa-calendar-times"></i> نمره معتبر تا ۹ اسفند ندارم / استفاده از نمره تشخیصی</span>
+                    <label class="switch">
+                        <input type="radio" name="method_selector" id="radio2" value="2">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div id="content_method2" class="hidden-section">
+                    <div class="fields-grid">
+                        <div class="form-group"><label><i class="fas fa-pen"></i> نمره مستمر نوبت اول</label><input type="text" inputmode="decimal" id="m2_n1_mostamar" class="form-control numeric-fa" oninput="window.checkMethod2Vars()" placeholder="۰ تا ۲۰"></div>
+                        <div class="form-group"><label><i class="fas fa-file-alt"></i> نمره پایانی نوبت اول</label><input type="text" inputmode="decimal" id="m2_n1_payani" class="form-control numeric-fa" oninput="window.checkMethod2Vars()" placeholder="۰ تا ۲۰"></div>
+                    </div>
+                    <div id="m2_tashkhisi_container" class="hidden" style="margin-top: 20px;">
+                        <div class="form-group"><label><i class="fas fa-search-plus"></i> نمره تشخیصی</label><input type="text" inputmode="decimal" id="m2_tashkhisi" class="form-control numeric-fa" oninput="window.validateTashkhisi()" placeholder="نمره تشخیصی را وارد کنید"></div>
+                        <div id="m2_warning" class="alert alert-warning hidden" style="margin-top:15px;">
+                            <!-- متن پیام با جاوااسکریپت به صورت پویا ساخته و جایگزین می‌شود -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" id="section3">
+                <div class="toggle-wrapper" id="wrap_method3" onclick="window.selectMethod(3)">
+                    <span class="form-label"><i class="fas fa-users"></i> بیش از نیمی از کلاس نمره تا ۹ اسفند دارند (میانگین موثر)</span>
+                    <label class="switch">
+                        <input type="radio" name="method_selector" id="radio3" value="3">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div id="content_method3" class="hidden-section">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <div>شما نیاز به محاسبه میانگین موثر دارید. فیلدهای زیر را پر کنید:</div>
+                    </div>
+                    <div class="fields-grid">
+                        <div class="form-group"><label><i class="fas fa-plus-circle"></i> مجموع نمرات دانش آموزان تا ۹ اسفند</label><input type="text" inputmode="decimal" id="m3_sum" class="form-control numeric-fa"></div>
+                        <div class="form-group"><label><i class="fas fa-user-graduate"></i> تعداد کل دانش آموزان دارای نمره</label><input type="text" inputmode="decimal" id="m3_count" class="form-control numeric-fa"></div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="window.calcMoaser()"><i class="fas fa-chart-line"></i> محاسبه میانگین موثر</button>
+
+                    <div id="m3_moaser_container" class="hidden" style="margin-top: 25px; border-top: 1px dashed rgba(128,128,128,0.3); padding-top: 20px;">
+                        <div class="form-group"><label><i class="fas fa-edit"></i> میانگین موثر (قابل ویرایش تا بازه ۲± میانگین نمرات نوبت اول )</label><input type="text" inputmode="decimal" id="m3_moaser_val" class="form-control numeric-fa" oninput="window.validateMoaserLimit()"></div>
+                        
+                        <!-- هشدار پویای تغییر میانگین موثر -->
+                        <div id="m3_warning_limit" class="alert alert-warning hidden" style="margin-top:15px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>شما میتوانید میانگین موثر محاسبه شده را نهایتا تا دو نمره بالاتر یا پایین تر تغییر دهید. و برای تغییر خارج از این بازه، نیاز به مجوز شورای مدرسه دارید.</div>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary" onclick="window.confirmMoaser()" style="margin-top: 15px;"><i class="fas fa-check-double"></i> تایید میانگین موثر</button>
+                    </div>
+
+                    <div id="m3_final_inputs" class="hidden" style="margin-top: 25px; border-top: 1px dashed rgba(128,128,128,0.3); padding-top: 20px;">
+                        <div class="fields-grid">
+                            <div class="form-group"><label><i class="fas fa-pen"></i> نمره مستمر نوبت اول</label><input type="text" inputmode="decimal" id="m3_n1_mostamar" class="form-control numeric-fa"></div>
+                            <div class="form-group"><label><i class="fas fa-file-alt"></i> نمره پایانی نوبت اول</label><input type="text" inputmode="decimal" id="m3_n1_payani" class="form-control numeric-fa"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn hidden"><i class="fas fa-calculator"></i> محاسبه معدل نهایی</button>
+        </form>
+
+        <div id="resultContainer" class="result-box">
+            <p style="font-size: 1.2rem;"><i class="fas fa-award text-success"></i> معدل پایانی خرداد ماه دانش‌آموز:</p>
+            <h3 id="finalResult"></h3>
+        </div>
+
+        <!-- متن فوتر اضافه شده -->
+        <div class="footer-credit">
+            کدنویسی توسط <span>تیم برنامه نویسی سامین وب</span>
+        </div>
+    </div>
+
+    <script>
+        // --- توابع تبدیل اعداد انگلیسی و فارسی ---
+        window.englishToPersian = function(str) {
+            if (!str) return '';
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return str.toString().replace(/\d/g, x => persianDigits[x]);
+        }
+
+        window.persianToEnglish = function(str) {
+            if (!str) return '';
+            const persian = [/۰/g, /۱/g, /۲/g, /۳/g, /۴/g, /۵/g, /۶/g, /۷/g, /۸/g, /۹/g];
+            const arabic  = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g];
+            let res = str.toString();
+            for (let i = 0; i < 10; i++) {
+                res = res.replace(persian[i], i).replace(arabic[i], i);
+            }
+            return res;
+        }
+
+        // اجبار وارد کردن فقط اعداد فارسی و اعشار
+        document.querySelectorAll('.numeric-fa').forEach(input => {
+            input.addEventListener('input', function() {
+                let val = this.value;
+                val = window.englishToPersian(val); // تبدیل به فارسی
+                val = val.replace(/[^۰-۹.]/g, ''); // حذف حروف اضافه
+                
+                // جلوگیری از تایپ چند نقطه اعشاری
+                const dots = val.match(/\./g);
+                if (dots && dots.length > 1) {
+                    val = val.substring(0, val.lastIndexOf('.'));
+                }
+                this.value = val;
+            });
+        });
+
+        // --- تنظیمات تغییر تم ---
+        window.toggleTheme = function() {
+            try {
+                const htmlTag = document.documentElement;
+                const themeIcon = document.getElementById('themeIcon');
+                if (htmlTag.getAttribute('data-theme') === 'light') {
+                    htmlTag.removeAttribute('data-theme');
+                    themeIcon.className = 'fas fa-sun'; 
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    htmlTag.setAttribute('data-theme', 'light');
+                    themeIcon.className = 'fas fa-moon'; 
+                    localStorage.setItem('theme', 'light');
+                }
+            } catch (e) {
+                console.error("Theme toggle error:", e);
+            }
+        };
+
+        try {
+            if(localStorage.getItem('theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('themeIcon').className = 'fas fa-moon';
+            }
+        } catch (e) {}
+
+        // --- اسکریپت‌های فرم ---
+        let currentMethod = null;
+        let isMoaserConfirmed = false;
+        let originalMoaserVal = null; // برای نگهداری میانگین موثر اولیه
+
+        window.showModal = function(title, text) {
+            document.getElementById('modalTitleText').innerText = title;
+            document.getElementById('modalText').innerHTML = text;
+            document.getElementById('customModal').classList.remove('hidden');
+        };
+
+        window.closeModal = function() {
+            document.getElementById('customModal').classList.add('hidden');
+        };
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // متن صمیمی‌تر همراه با ساختار مرتب، فونت ریزتر برای فوتر و راست‌چین شدن آن
+            const msg = `
+                <div style="font-weight: normal; margin-bottom: 12px; text-align: right;">
+                    ضمن سلام و خداقوت به شما همکار گرامی، شما برای استفاده از این نرم‌افزار نیاز به پارامترهای زیر دارید:
+                </div>
+                <div style="padding-right: 15px; text-align: right;">
+                    ۱. نمره مستمر نوبت اول<br>
+                    ۲. نمره پایانی نوبت اول<br>
+                    ۳. نمره کلاسی معتبر تا ۹ اسفند<br>
+                    ۴. نمره فعالیت‌های مجازی
+                </div>
+                <div style="font-size: 0.85rem; margin-top: 25px; text-align: right; opacity: 0.9;">
+                    با تشکر از شما<br>
+                    مدیریت دبیرستان ملک
+                </div>
+            `;
+            window.showModal("پارامترهای مورد نیاز", msg);
+        });
+
+        window.selectMethod = function(methodNum) {
+            currentMethod = methodNum;
+            [1, 2, 3].forEach(num => {
+                const wrap = document.getElementById('wrap_method' + num);
+                const content = document.getElementById('content_method' + num);
+                const radio = document.getElementById('radio' + num);
+                const section = document.getElementById('section' + num);
+                
+                if(wrap) wrap.classList.remove('active');
+                if(content) content.style.display = 'none';
+                if(radio) radio.checked = false;
+                if(section) section.classList.remove('active-section'); 
+            });
+
+            document.getElementById('wrap_method' + methodNum).classList.add('active');
+            document.getElementById('content_method' + methodNum).style.display = 'block';
+            document.getElementById('radio' + methodNum).checked = true;
+            document.getElementById('section' + methodNum).classList.add('active-section'); 
+
+            const submitBtn = document.getElementById('submitBtn');
+            if(methodNum === 3 && !isMoaserConfirmed) {
+                submitBtn.classList.add('hidden');
+            } else {
+                submitBtn.classList.remove('hidden');
+            }
+            document.getElementById('resultContainer').style.display = 'none';
+        };
+
+        window.checkMethod2Vars = function() {
+            const m1 = document.getElementById('m2_n1_mostamar').value;
+            const p1 = document.getElementById('m2_n1_payani').value;
+            if (m1 !== "" && p1 !== "") {
+                document.getElementById('m2_tashkhisi_container').classList.remove('hidden');
+                window.validateTashkhisi();
+            } else {
+                document.getElementById('m2_tashkhisi_container').classList.add('hidden');
+            }
+        };
+
+        window.validateTashkhisi = function() {
+            const m1 = parseFloat(window.persianToEnglish(document.getElementById('m2_n1_mostamar').value));
+            const p1 = parseFloat(window.persianToEnglish(document.getElementById('m2_n1_payani').value));
+            const t = parseFloat(window.persianToEnglish(document.getElementById('m2_tashkhisi').value));
+            
+            if(!isNaN(m1) && !isNaN(p1) && !isNaN(t)) {
+                const avg = (m1 + p1) / 2;
+                const avgPersian = window.englishToPersian(avg.toFixed(2));
+
+                if (Math.abs(t - avg) > 3) {
+                    document.getElementById('m2_warning').innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>همکار گرامی نمره تشخیصی شما از بازه ۳± میانگین نمرات نوبت اول (<b>${avgPersian}</b>) بیشتر است. در صورت مستعد بودن دانش‌آموز و اصراربر نمره بیشتر، این کار نیاز به مجوز شورای مدرسه دارد.</div>
+                    `;
+                    document.getElementById('m2_warning').classList.remove('hidden');
+                } else {
+                    document.getElementById('m2_warning').classList.add('hidden');
+                }
+            }
+        };
+
+        window.calcMoaser = function() {
+            const sum = parseFloat(window.persianToEnglish(document.getElementById('m3_sum').value));
+            const count = parseFloat(window.persianToEnglish(document.getElementById('m3_count').value));
+            if(sum >= 0 && count > 0) {
+                // محاسبه و ذخیره میانگین موثر اولیه
+                originalMoaserVal = sum / count;
+                document.getElementById('m3_moaser_val').value = window.englishToPersian(originalMoaserVal.toFixed(2));
+                document.getElementById('m3_moaser_container').classList.remove('hidden');
+
+                // ریست کردن بخش‌های بعدی هنگام کلیک مجدد
+                isMoaserConfirmed = false;
+                document.getElementById('m3_final_inputs').classList.add('hidden');
+                document.getElementById('submitBtn').classList.add('hidden');
+                document.getElementById('m3_warning_limit').classList.add('hidden');
+                
+            } else {
+                window.showModal("خطا", "لطفا مجموع نمرات و تعداد دانش‌آموزان را به درستی وارد کنید.");
+            }
+        };
+
+        window.validateMoaserLimit = function() {
+            const currentVal = parseFloat(window.persianToEnglish(document.getElementById('m3_moaser_val').value));
+            if (!isNaN(currentVal) && originalMoaserVal !== null) {
+                if (Math.abs(currentVal - originalMoaserVal) > 2) {
+                    document.getElementById('m3_warning_limit').classList.remove('hidden');
+                } else {
+                    document.getElementById('m3_warning_limit').classList.add('hidden');
+                }
+            }
+        };
+
+        window.confirmMoaser = function() {
+            if(document.getElementById('m3_moaser_val').value !== "") {
+                isMoaserConfirmed = true;
+                document.getElementById('m3_final_inputs').classList.remove('hidden');
+                document.getElementById('submitBtn').classList.remove('hidden');
+            }
+        };
+
+        window.resetCurrentForm = function() {
+            if (currentMethod === 1) {
+                document.getElementById('m1_n1_mostamar').value = '';
+                document.getElementById('m1_n1_payani').value = '';
+                document.getElementById('m1_mostamar_esfand').value = '';
+                document.getElementById('m1_majazi').value = '';
+            } else if (currentMethod === 2) {
+                document.getElementById('m2_n1_mostamar').value = '';
+                document.getElementById('m2_n1_payani').value = '';
+                document.getElementById('m2_tashkhisi').value = '';
+                document.getElementById('m2_tashkhisi_container').classList.add('hidden');
+                document.getElementById('m2_warning').classList.add('hidden');
+            } else if (currentMethod === 3) {
+                document.getElementById('m3_sum').value = '';
+                document.getElementById('m3_count').value = '';
+                document.getElementById('m3_moaser_val').value = '';
+                document.getElementById('m3_n1_mostamar').value = '';
+                document.getElementById('m3_n1_payani').value = '';
+                
+                document.getElementById('m3_moaser_container').classList.add('hidden');
+                document.getElementById('m3_warning_limit').classList.add('hidden');
+                document.getElementById('m3_final_inputs').classList.add('hidden');
+                document.getElementById('submitBtn').classList.add('hidden');
+                
+                isMoaserConfirmed = false;
+                originalMoaserVal = null;
+            }
+        };
+
+        window.submitForm = function(e) {
+            e.preventDefault();
+            if(!currentMethod) { window.showModal("خطا", "یک روش را انتخاب کنید."); return; }
+
+            let data = { method: currentMethod };
+
+            if(currentMethod === 1) {
+                data.n1_mostamar = window.persianToEnglish(document.getElementById('m1_n1_mostamar').value);
+                data.n1_payani = window.persianToEnglish(document.getElementById('m1_n1_payani').value);
+                data.mostamar_esfand = window.persianToEnglish(document.getElementById('m1_mostamar_esfand').value);
+                data.majazi = window.persianToEnglish(document.getElementById('m1_majazi').value);
+            } else if(currentMethod === 2) {
+                data.n1_mostamar = window.persianToEnglish(document.getElementById('m2_n1_mostamar').value);
+                data.n1_payani = window.persianToEnglish(document.getElementById('m2_n1_payani').value);
+                data.tashkhisi = window.persianToEnglish(document.getElementById('m2_tashkhisi').value);
+            } else if(currentMethod === 3) {
+                if(!isMoaserConfirmed) { window.showModal("خطا", "میانگین موثر تایید نشده است."); return; }
+                data.n1_mostamar = window.persianToEnglish(document.getElementById('m3_n1_mostamar').value);
+                data.n1_payani = window.persianToEnglish(document.getElementById('m3_n1_payani').value);
+                data.moaser = window.persianToEnglish(document.getElementById('m3_moaser_val').value);
+            }
+
+            let csrfToken = '';
+            const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfInput) csrfToken = csrfInput.value;
+
+            // اصلاح انجام شده در متد Fetch
+            fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(data)
+            })
+            .then(res => {
+                if (!res.ok) {
+                    console.error("HTTP Error:", res.status);
+                }
+                return res.json();
+            })
+            .then(resData => {
+                if(resData.error) {
+                    window.showModal("خطا", resData.error);
+                } else {
+                    document.getElementById('finalResult').innerText = window.englishToPersian(resData.result);
+                    document.getElementById('resultContainer').style.display = 'block';
+                    window.resetCurrentForm();
+                }
+            })
+            .catch((err) => {
+                console.error("جزئیات خطای جاوااسکریپت:", err);
+                window.showModal("خطا", "مشکل در ارتباط با سرور.");
+            });
+        };
+    </script>
+</body>
+</html>
